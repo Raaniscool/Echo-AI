@@ -1,0 +1,45 @@
+name: ECHO vs GRU benchmark
+
+on:
+  push:
+    branches:
+      - foundation/neural-field-v0.1
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out research branch
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install project and test dependencies
+        run: python -m pip install -e ".[test]"
+      - name: Run automated tests
+        run: python -m pytest
+      - name: Prepare public-domain English corpus
+        run: python scripts/prepare_gutenberg.py --output-dir /tmp/echo-alice --validation-chapters 2
+      - name: Run five-seed ECHO versus GRU experiment
+        run: >-
+          echo-compare /tmp/echo-alice/train.txt
+          --validation-file /tmp/echo-alice/validation.txt
+          --seeds 101,202,303,404,505
+          --steps 250
+          --batch-size 8
+          --sequence-length 64
+          --output results/alice-five-seed.json
+      - name: Upload benchmark report
+        uses: actions/upload-artifact@v4
+        with:
+          name: echo-gru-alice-benchmark
+          path: |
+            results/alice-five-seed.json
+            /tmp/echo-alice/SOURCE.txt
