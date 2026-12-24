@@ -6,84 +6,59 @@ Can a single, continuously stateful neural system learn useful linguistic repres
 
 This is an experimental question, not an assumed result.
 
-## 2. Core design
+## 2. Implemented prototype
 
-ECHO's initial model is a **recurrent neural field with an adaptive concept graph**.
+The first implementation is a **recurrent neural field with a bounded adaptive concept bank**. It is one shared trainable model, not a set of independent agents.
 
-It is one shared trainable system. The graph is an internal representation used by the recurrent model, not a separate agent or hand-written behavior controller.
+### Components
 
-### Main parts
-
-1. **Input encoder** — converts raw text into byte-level symbols. Byte-level input avoids a pretrained tokenizer and can represent any UTF-8 text.
-2. **Persistent recurrent state** — carries context forward through a sequence instead of restarting at each token.
-3. **Concept field** — a set of learned latent vectors. Each active node can participate in representing recurring patterns.
-4. **Adaptive relationships** — trainable connections let information pass between concept nodes.
-5. **Prediction head** — predicts upcoming text symbols as one self-supervised training signal.
-6. **Experience traces** — later versions may store compressed sequence representations for retrieval and consolidation.
+1. **Byte encoder** — UTF-8 text is represented as byte IDs from 0 to 255. No pretrained tokenizer is required.
+2. **Persistent recurrent state** — a GRU cell carries context forward across bytes and can be passed between calls to continue a stream.
+3. **Concept keys and values** — trainable vectors form a bounded bank of latent representations.
+4. **Sparse activation** — the current recurrent state queries the concept keys; only the top-k slots activate at each time step.
+5. **Adaptive relationships** — a learned matrix mixes information between concept values before they contribute to the recurrent update.
+6. **Prediction head** — predicts the next byte, providing the initial self-supervised learning signal.
 
 ## 3. Processing cycle
 
-For each input symbol:
+For each byte:
 
-1. Encode the symbol.
-2. Combine it with the previous recurrent state.
-3. Activate relevant concept nodes.
-4. Pass information through learned node relationships.
-5. Update the shared recurrent state.
-6. Produce predictions and internal activations.
-7. Compare predictions with the actual next symbol and update parameters during training.
+1. Embed the current byte.
+2. Query the concept bank using the previous recurrent state.
+3. Select the top-k concept slots.
+4. Propagate concept information through learned relationships.
+5. Combine the selected field context with the byte embedding.
+6. Update the recurrent state.
+7. Predict the next byte.
 
-The recurrent state is reset at document boundaries during the first controlled experiments. Later experiments can test longer-lived state.
+The final recurrent state can be passed to a later call. Training currently resets state for each sampled window to keep batches independent and avoid accidental state leakage between unrelated samples.
 
-## 4. Dynamic structure
+## 4. What is dynamic in v0.1?
 
-The first prototype should use a bounded pool of concept slots. Slots can be activated as the model needs additional representational capacity. This is safer and easier to optimize than repeatedly resizing neural parameters during training.
+The number of concept slots is bounded and fixed at model construction. Slot activation changes with context, and the slot vectors and relationship weights are learned through backpropagation.
 
-The prototype should support:
-- activating an unused concept slot;
-- tracking node usage and activation;
-- learning connection strengths;
-- inspecting active nodes and graph connectivity.
+Automatic node creation, merging, pruning, and online structural growth are **not implemented** in v0.1. These remain research hypotheses. A bounded bank makes the first model easier to optimize, inspect, and run on CPU.
 
-Automatic node creation, merging, and pruning are research hypotheses. They should not be added until measurements show when they help. A bounded capacity also makes CPU experiments predictable.
+## 5. Learning objective
 
-## 5. Learning objectives
-
-Start with next-byte prediction as the baseline objective. Add objectives one at a time:
-
-- **Context prediction:** predict information about nearby text.
-- **Masked reconstruction:** reconstruct deliberately hidden spans.
-- **Relationship consistency:** encourage representations of recurring relations to be useful across different examples.
-
-Do not combine every objective immediately. Ablation experiments must show whether each objective improves generalization.
+The first and only implemented objective is next-byte cross-entropy. Later objectives may include masked reconstruction, context prediction, and relation consistency, but each must be introduced separately and evaluated through ablations.
 
 ## 6. What is not assumed
 
 - Prediction error is not automatically curiosity.
-- A latent node is not automatically a human-like concept.
+- A latent slot is not automatically a human-like concept.
 - Fluent output is not proof of understanding.
 - Surprise is not the same as meaningful uncertainty.
 - Text-only learning does not provide complete grounding in the physical world.
 
-These are hypotheses to investigate through probes, controlled tests, and later interaction with an environment.
-
 ## 7. First evaluation criteria
 
-The first prototype is successful if it:
-- runs on CPU with a small configuration;
-- trains reproducibly on a tiny English corpus;
-- reduces held-out byte-level loss relative to an untrained model;
-- can save and reload checkpoints;
-- exposes recurrent states, concept activations, and learned connections for inspection;
-- passes unit tests for shapes, state handling, and checkpoint round trips.
+The prototype should:
+- run on CPU with a small configuration;
+- train on a tiny English corpus;
+- reduce held-out byte-level loss against an untrained model;
+- save and reload checkpoints;
+- expose recurrent states, concept activations, and learned connections;
+- pass tests for shapes, state handling, gradients, and checkpoint round trips.
 
-After that, compare it against a similarly sized GRU language model. This determines whether the concept field adds value beyond ordinary recurrence.
-
-## 8. Proposed implementation sequence
-
-1. Implement the recurrent field and inspectable activations.
-2. Add a byte-level dataset loader and training loop.
-3. Add deterministic tests and checkpointing.
-4. Establish a small GRU baseline.
-5. Run ablations for concept slots and adaptive relationships.
-6. Only then investigate online learning and experience consolidation.
+Compare it against a similarly sized GRU language model before claiming the concept field adds value beyond ordinary recurrence.
