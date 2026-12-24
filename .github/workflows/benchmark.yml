@@ -64,7 +64,6 @@ jobs:
         with:
           name: echo-gru-two-corpus-benchmarks
           path: |
-            results/alice-five-seed.json
-            results/oz-five-seed.json\n            results/ablation-results.json
+            results/*.json
             /tmp/echo-alice/SOURCE.txt
             /tmp/echo-oz/SOURCE.txt
