@@ -3,6 +3,7 @@ from __future__ import annotations
 import argparse
 import json
 import random
+import re
 import time
 from pathlib import Path
 import torch
@@ -16,7 +17,8 @@ def split_documents(text: str, validation_fraction: float = 0.2) -> tuple[str, s
     """Split blank-line-delimited documents, holding out the final passages."""
     if not 0.0 < validation_fraction < 1.0:
         raise ValueError("validation_fraction must be between 0 and 1")
-    documents = [part.strip() for part in text.split("\n\n") if part.strip()]
+    normalized = text.replace("\r\n", "\n").replace("\r", "\n")
+    documents = [part.strip() for part in re.split(r"\n[ \t]*\n", normalized) if part.strip()]
     if len(documents) < 2:
         raise ValueError("text must contain at least two documents separated by blank lines")
     count = max(1, round(len(documents) * validation_fraction))
