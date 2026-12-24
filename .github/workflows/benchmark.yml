@@ -47,12 +47,24 @@ jobs:
           --batch-size 8
           --sequence-length 64
           --output results/oz-five-seed.json
+      - name: Run paired component ablations on both corpora
+        run: >-
+          echo-ablate
+          --alice-train /tmp/echo-alice/train.txt
+          --alice-validation /tmp/echo-alice/validation.txt
+          --oz-train /tmp/echo-oz/train.txt
+          --oz-validation /tmp/echo-oz/validation.txt
+          --seeds 101,202,303,404,505
+          --steps 250
+          --batch-size 8
+          --sequence-length 64
+          --output results/ablation-results.json
       - name: Upload benchmark reports
         uses: actions/upload-artifact@v4
         with:
           name: echo-gru-two-corpus-benchmarks
           path: |
             results/alice-five-seed.json
-            results/oz-five-seed.json
+            results/oz-five-seed.json\n            results/ablation-results.json
             /tmp/echo-alice/SOURCE.txt
             /tmp/echo-oz/SOURCE.txt
