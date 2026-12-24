@@ -1,72 +1,44 @@
-# First Experiment: Learning English from Raw Text
+# First Experiment: ECHO vs a Plain GRU on English Bytes
 
-## Goal
+## Question
 
-Test whether ECHO's recurrent neural field can learn statistical and structural regularities in English from raw text, and whether its internal concept field contributes measurable benefits.
+Does ECHO's learned concept field improve held-out next-byte prediction enough to justify its extra structure and compute, compared with a conventional recurrent model?
 
-## Dataset strategy
+## Fair comparison controls
 
-Start with a small, legally usable English corpus:
-- public-domain text where the source and license are clear;
-- short, clean examples for debugging;
-- a held-out set from different passages.
+- Both models consume UTF-8 bytes directly. No pretrained tokenizer or embeddings.
+- Both use the same document-level training/validation split, sampled byte windows, optimizer, learning rate, batch size, sequence length, number of updates, and random seed.
+- Validation passages are held out as whole blank-line-delimited documents, not random neighboring bytes.
+- The GRU baseline uses hidden size 130, matching the default ECHO parameter count within 1%. Exact counts and percentage difference are printed.
+- Run multiple seeds for publishable conclusions. One run is only a smoke experiment.
 
-Keep train and evaluation splits separate by document, not by randomly splitting neighboring bytes. This reduces leakage.
+## Run
 
-Do not begin with a huge corpus. First verify the complete pipeline on a tiny dataset.
+```bash
+pip install -e ".[test]"
+echo-compare path/to/documents.txt --steps 200 --batch-size 8 --sequence-length 64 --output results/run-1.json
+```
 
-## Phase A: Pipeline sanity check
+Input should contain multiple documents separated by blank lines. The final documents become validation data. Keep source/license notes with the dataset and do not train on copyrighted books or scraped material without permission.
 
-- Train on a handful of short sentences.
-- Confirm the loss can decrease.
-- Confirm the model can overfit the tiny training set.
-- Save and reload a checkpoint.
-- Verify deterministic evaluation.
+## Reported metrics
 
-Overfitting this tiny set is a debugging check, not evidence of general intelligence.
+- Trainable parameter count and relative difference.
+- Initial and final sampled training cross-entropy.
+- Held-out mean byte-level cross-entropy (nats per byte).
+- Wall-clock training time on the same machine.
+- Training updates and tokens per update.
 
-## Phase B: Generalization
+Lower held-out cross-entropy is better. Training time is hardware-dependent. Do not compare timings across different machines as if they were architectural results.
 
-- Train on a modest collection of English passages.
-- Evaluate byte-level cross-entropy on held-out documents.
-- Track training and validation loss.
-- Inspect generated samples, but do not use fluency as the only metric.
+## Interpretation limits
 
-## Phase C: Architecture comparison
+A lower validation loss means better next-byte prediction on this test distribution. It does not establish semantic understanding, agency, curiosity, or human-like cognition. If ECHO does not beat the simpler baseline consistently across seeds, simplify or redesign the field rather than treating complexity as evidence of progress.
 
-Compare:
-1. ECHO with recurrent state only.
-2. ECHO with concept slots.
-3. ECHO with concept slots and adaptive relationships.
-4. A parameter-matched GRU baseline.
+## Next phases
 
-Keep data, training steps, and approximate parameter counts comparable.
-
-## Phase D: Representation probes
-
-Test whether internal activations carry information about:
-- recurring word forms;
-- local syntactic patterns;
-- repeated semantic associations;
-- simple relations such as agent-action and object-property.
-
-Use held-out examples and simple probes. A successful probe shows information is present in activations; it does not prove human-like understanding.
-
-## Metrics
-
-- Held-out byte-level cross-entropy and perplexity.
-- Learning curves and training stability.
-- Parameter count and CPU training speed.
-- Generalization to unseen passages.
-- Concept activation sparsity and stability.
-- Results of ablation experiments.
-
-## Stop conditions
-
-Pause and redesign if:
-- validation loss does not improve over a trivial baseline;
-- the concept graph collapses into a few always-active nodes;
-- dynamic capacity changes destabilize training;
-- the field performs no better than a simpler recurrent baseline.
-
-The aim is to learn what works, not to defend the architecture if evidence contradicts it.
+1. Run at least five seeds on a small, clearly licensed corpus.
+2. Add an ECHO ablation without relationship message passing.
+3. Add an ECHO ablation without concept slots.
+4. Probe whether concept activations carry stable information on held-out passages.
+5. Only then consider larger corpora or additional learning objectives.
