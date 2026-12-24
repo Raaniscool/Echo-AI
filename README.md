@@ -44,7 +44,7 @@ python scripts/prepare_oz.py --output-dir data/oz --validation-chapters 5
 
 Both scripts download the texts at runtime. See `research/ALICE_BENCHMARK.md`, `research/OZ_BENCHMARK.md`, and `research/EXPERIMENT_PLAN.md`.
 
-GitHub Actions runs tests and the same five-seed comparison on both corpora when this research branch is updated. The JSON reports are uploaded as a workflow artifact.
+GitHub Actions runs tests, the five-seed comparisons, and four-way component ablations on both corpora when this research branch is updated. Ablations compare full ECHO, ECHO without relationship message passing, ECHO without concept-slot processing, and the GRU baseline. JSON reports are uploaded as a workflow artifact.
 
 ## Project layout
 
@@ -53,6 +53,7 @@ GitHub Actions runs tests and the same five-seed comparison on both corpora when
 - `src/echo/data.py` — UTF-8 byte encoding and next-byte batch sampling.
 - `src/echo/train.py` — ECHO training and checkpoint utilities.
 - `src/echo/experiment.py` — shared training, document split, held-out evaluation, multi-seed comparison CLI.
+- `src/echo/ablation.py` — paired component ablations and `echo-ablate` CLI.
 - `scripts/prepare_gutenberg.py` — downloads and splits the Alice corpus by chapter.
 - `scripts/prepare_oz.py` — downloads and splits The Wonderful Wizard of Oz by chapter.
 - `tests/` — model, data, training, baseline, dataset-preparation, and experiment tests.
