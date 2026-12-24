@@ -25,9 +25,9 @@ jobs:
         run: python -m pip install -e ".[test]"
       - name: Run automated tests
         run: python -m pytest
-      - name: Prepare public-domain English corpus
+      - name: Prepare public-domain Alice corpus
         run: python scripts/prepare_gutenberg.py --output-dir /tmp/echo-alice --validation-chapters 2
-      - name: Run five-seed ECHO versus GRU experiment
+      - name: Run five-seed Alice experiment
         run: >-
           echo-compare /tmp/echo-alice/train.txt
           --validation-file /tmp/echo-alice/validation.txt
@@ -36,10 +36,23 @@ jobs:
           --batch-size 8
           --sequence-length 64
           --output results/alice-five-seed.json
-      - name: Upload benchmark report
+      - name: Prepare public-domain Wizard of Oz corpus
+        run: python scripts/prepare_oz.py --output-dir /tmp/echo-oz --validation-chapters 5
+      - name: Run five-seed Wizard of Oz experiment
+        run: >-
+          echo-compare /tmp/echo-oz/train.txt
+          --validation-file /tmp/echo-oz/validation.txt
+          --seeds 101,202,303,404,505
+          --steps 250
+          --batch-size 8
+          --sequence-length 64
+          --output results/oz-five-seed.json
+      - name: Upload benchmark reports
         uses: actions/upload-artifact@v4
         with:
-          name: echo-gru-alice-benchmark
+          name: echo-gru-two-corpus-benchmarks
           path: |
             results/alice-five-seed.json
+            results/oz-five-seed.json
             /tmp/echo-alice/SOURCE.txt
+            /tmp/echo-oz/SOURCE.txt
