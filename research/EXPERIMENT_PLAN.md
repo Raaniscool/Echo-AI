@@ -55,13 +55,22 @@ These are encouraging, consistent results across two authors and genres, but two
 
 Lower held-out cross-entropy is better. Training time is hardware-dependent. Do not compare timings across different machines as if they were architectural results.
 
+## Component ablation experiment (implemented)
+
+The `echo-ablate` command runs four paired configurations on each corpus: full ECHO, ECHO without relationship message passing, ECHO without concept-slot processing, and the plain GRU baseline. Each uses the same five seeds, optimizer, learning rate, training windows, sequence length, batch size, and update count. Disabled ECHO pathways are frozen and excluded from the reported trainable-parameter count. The recurrent core and prediction head remain unchanged. This is a component-removal study, not a perfectly parameter-matched comparison for every ablation; interpret differences as evidence about contribution, not definitive proof.
+
+Reproduce both corpora after preparing them:
+
+```bash
+echo-ablate --alice-train /tmp/echo-alice/train.txt --alice-validation /tmp/echo-alice/validation.txt --oz-train /tmp/echo-oz/train.txt --oz-validation /tmp/echo-oz/validation.txt --seeds 101,202,303,404,505 --steps 250 --batch-size 8 --sequence-length 64 --output results/ablation-results.json
+```
+
 ## Next experiments
 
-1. Run ablations without relationship message passing and without concept slots to identify which architectural components produce the observed improvement.
-2. Compare learning curves at multiple training budgets, rather than relying on one final checkpoint.
-3. Test more authors, genres, and independently sourced corpora with carefully controlled splits.
-4. Inspect concept activations and determine whether they are stable and useful on held-out passages.
-5. Investigate ECHO's extra runtime and optimize only after preserving a reproducible baseline.
+1. Compare learning curves at multiple training budgets, rather than relying on one final checkpoint.
+2. Test more authors, genres, and independently sourced corpora with carefully controlled splits.
+3. Inspect concept activations and determine whether they are stable and useful on held-out passages.
+4. Investigate ECHO's extra runtime and optimize only after preserving a reproducible baseline.
 
 ## Interpretation limits
 
