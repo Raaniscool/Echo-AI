@@ -32,11 +32,13 @@ def evaluate_loss(model: nn.Module, text: str, *, sequence_length: int = 64) -> 
         raise ValueError("evaluation text must contain at least two bytes")
     model.eval()
     total_loss, total_tokens = 0.0, 0
+    state = None
     with torch.no_grad():
+        # Carry recurrent state between chunks so the held-out stream is continuous.
         for start in range(0, data.numel() - 1, sequence_length):
             x = data[start:min(start + sequence_length, data.numel() - 1)].unsqueeze(0)
             y = data[start + 1:start + 1 + x.shape[1]].unsqueeze(0)
-            logits, _, _ = model(x)
+            logits, state, _ = model(x, state)
             total_loss += float(F.cross_entropy(logits.reshape(-1, model.vocab_size), y.reshape(-1), reduction="sum"))
             total_tokens += y.numel()
     return total_loss / total_tokens
