@@ -2,36 +2,44 @@
 
 **ECHO** is an experimental project exploring a continuously stateful, experience-driven neural architecture.
 
-The first research track is English language learning from raw text. The goal is not to build a conventional next-token model with a new name. We want to test whether a shared, recurrent neural field can develop useful internal representations of words, patterns, and relationships while learning to predict and explain language.
+The first prototype is a byte-level recurrent neural field for English text. It combines a recurrent hidden state with a bounded set of learned concept slots and adaptive relationships. The model is intentionally small and inspectable so its behavior can be tested on CPU.
 
-## Research principles
+## Status
 
-- One shared learned system, not a collection of hand-written behavioral controllers.
-- Persistent recurrent state across a sequence of observations.
-- Internal representations and relationships that can adapt during learning.
-- Self-supervised learning from text before adding grounded sensory environments.
-- Measurable claims: evaluate prediction, generalization, representation quality, and learning stability.
+**Prototype:** Neural Field v0.1 implemented; local automated tests included. This is a research prototype, not evidence of human-like understanding or a proven replacement for transformer architectures.
 
-## Current status
+## Quick start
 
-**Stage:** Architecture research and prototype specification  
-**Active branch:** `foundation/neural-field-v0.1`
+```bash
+python -m venv .venv
+# Activate the environment, then:
+pip install -e ".[test]"
+pytest
+```
 
-No trained model or working language learner is claimed yet. The first milestone is a small, inspectable CPU-compatible prototype with reproducible tests.
+Train on your own UTF-8 text file:
 
-## Research documents
+```bash
+echo-train path/to/english.txt --steps 100 --checkpoint checkpoints/echo-v0.1.pt
+```
 
-- [Architecture proposal](research/ARCHITECTURE.md)
-- [First experiment plan](research/EXPERIMENT_PLAN.md)
+Run the tiny built-in smoke experiment:
 
-## Planned initial stack
+```bash
+python scripts/train_tiny.py
+```
 
-- Python
-- PyTorch
-- Byte-level text input to avoid relying on a pretrained tokenizer
-- Small CPU-friendly experiments
-- Reproducible checkpoints and evaluation
+## Project layout
 
-## Important distinction
+- `src/echo/model.py` — recurrent neural field and inspectable concept activations.
+- `src/echo/data.py` — UTF-8 byte encoding and next-byte batch sampling.
+- `src/echo/train.py` — CPU-friendly training and checkpoint utilities.
+- `tests/` — model, data, training, and checkpoint tests.
+- `research/` — architecture and experiment notes.
 
-ECHO is a research experiment, not a claim that a new architecture is already more intelligent than transformers or other established models. Each proposed mechanism must earn its place through controlled experiments and comparisons against simple baselines.
+## Important limitations
+
+- Concept slots are learned latent vectors, not guaranteed human-interpretable concepts.
+- The first version has a fixed maximum number of slots; activation is dynamic, but automatic node creation, merging, and pruning are not implemented.
+- The first training objective is next-byte prediction. Curiosity, semantic understanding, and autonomous experimentation are future research questions, not current capabilities.
+- Text-only training does not ground language in physical experience.
