@@ -9,7 +9,7 @@ from pathlib import Path
 SOURCE_URL = "https://www.gutenberg.org/cache/epub/55/pg55.txt"
 START_MARKER = "*** START OF THE PROJECT GUTENBERG EBOOK"
 END_MARKER = "*** END OF THE PROJECT GUTENBERG EBOOK"
-CHAPTER_PATTERN = re.compile(r"(?m)^CHAPTER\\s+[IVXLCDM]+\\.\\s*$")
+CHAPTER_PATTERN = re.compile(r"(?m)^CHAPTER\s+[IVXLCDM]+\.\s*$")
 
 
 def extract_chapters(text: str) -> list[str]:
@@ -32,7 +32,7 @@ def prepare(output_dir: Path, validation_chapters: int = 5) -> tuple[Path, Path]
     start = raw.find(START_MARKER)
     if start < 0:
         raise ValueError("Project Gutenberg start marker was not found")
-    start = raw.find("\\n", start)
+    start = raw.find("\n", start)
     end = raw.find(END_MARKER, start)
     if end < 0:
         raise ValueError("Project Gutenberg end marker was not found")
@@ -42,8 +42,8 @@ def prepare(output_dir: Path, validation_chapters: int = 5) -> tuple[Path, Path]
         raise ValueError(f"Expected 24 Oz chapters, found {len(chapters)}")
     if len(chapters) <= validation_chapters:
         raise ValueError("Not enough chapters for the requested held-out split")
-    train_text = "\\n\\n".join(chapters[:-validation_chapters])
-    validation_text = "\\n\\n".join(chapters[-validation_chapters:])
+    train_text = "\n\n".join(chapters[:-validation_chapters])
+    validation_text = "\n\n".join(chapters[-validation_chapters:])
     if len(train_text.encode("utf-8")) < 65 or len(validation_text.encode("utf-8")) < 2:
         raise ValueError("Prepared corpus is unexpectedly small")
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -51,11 +51,11 @@ def prepare(output_dir: Path, validation_chapters: int = 5) -> tuple[Path, Path]
     train_path.write_text(train_text, encoding="utf-8")
     validation_path.write_text(validation_text, encoding="utf-8")
     (output_dir / "SOURCE.txt").write_text(
-        "The Wonderful Wizard of Oz by L. Frank Baum, Project Gutenberg ebook #55.\\n"
-        "Source: " + SOURCE_URL + "\\n"
-        "Project Gutenberg identifies this ebook as public domain in the USA.\\n"
-        "Split: first chapters for training; final " + str(validation_chapters) + " chapters held out for validation.\\n"
-        "The text is downloaded at runtime and is not committed to this repository.\\n",
+        "The Wonderful Wizard of Oz by L. Frank Baum, Project Gutenberg ebook #55.\n"
+        "Source: " + SOURCE_URL + "\n"
+        "Project Gutenberg identifies this ebook as public domain in the USA.\n"
+        "Split: first chapters for training; final " + str(validation_chapters) + " chapters held out for validation.\n"
+        "The text is downloaded at runtime and is not committed to this repository.\n",
         encoding="utf-8",
     )
     return train_path, validation_path
