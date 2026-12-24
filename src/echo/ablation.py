@@ -9,6 +9,7 @@ from pathlib import Path
 import torch
 from .baseline import ByteGRULM, count_parameters
 from .experiment import evaluate_loss, train_model
+from .model import NeuralFieldLM
 
 def run_ablation(train_text: str, validation_text: str, *, seeds: list[int],
                  steps: int = 250, batch_size: int = 8, sequence_length: int = 64) -> dict:
@@ -17,9 +18,9 @@ def run_ablation(train_text: str, validation_text: str, *, seeds: list[int],
     if not train_text.strip() or not validation_text.strip():
         raise ValueError("training and validation text must be non-empty")
     factories = {
-        "full_echo": lambda: __import__("echo.model", fromlist=["NeuralFieldLM"]).NeuralFieldLM(),
-        "no_relationships": lambda: __import__("echo.model", fromlist=["NeuralFieldLM"]).NeuralFieldLM(use_relationships=False),
-        "no_concept_slots": lambda: __import__("echo.model", fromlist=["NeuralFieldLM"]).NeuralFieldLM(use_concepts=False, use_relationships=False),
+        "full_echo": lambda: NeuralFieldLM(),
+        "no_relationships": lambda: NeuralFieldLM(use_relationships=False),
+        "no_concept_slots": lambda: NeuralFieldLM(use_concepts=False, use_relationships=False),
         "gru_baseline": lambda: ByteGRULM(),
     }
     records = []
