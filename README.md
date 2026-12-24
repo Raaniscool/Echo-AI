@@ -4,7 +4,7 @@
 
 ## Status
 
-Neural Field v0.1 and a parameter-matched plain byte-level GRU comparison baseline are implemented. The first five-seed experiment on a public-domain English book is complete. ECHO achieved lower held-out byte loss in that limited experiment, but trained about 3.9 times slower. A second, cross-author fantasy-fiction benchmark is now included in CI to test whether the result generalizes. This is not proof of general superiority or human-like understanding.
+Neural Field v0.1 and a parameter-matched plain byte-level GRU comparison baseline are implemented. Two five-seed, paired comparisons have completed on public-domain fiction by different authors and in different genres. ECHO achieved about 9.27% lower mean held-out byte loss on Alice and 9.47% lower on The Wonderful Wizard of Oz; all five seeds favored ECHO on both books. ECHO trained about 3.9 times slower in these runs. This is encouraging preliminary evidence, not proof of general superiority or human-like understanding. See the detailed reports in `research/`.
 
 ## Quick start
 
@@ -45,12 +45,6 @@ python scripts/prepare_oz.py --output-dir data/oz --validation-chapters 5
 Both scripts download the texts at runtime. See `research/ALICE_BENCHMARK.md`, `research/OZ_BENCHMARK.md`, and `research/EXPERIMENT_PLAN.md`.
 
 GitHub Actions runs tests and the same five-seed comparison on both corpora when this research branch is updated. The JSON reports are uploaded as a workflow artifact.
-
-Tiny smoke experiment:
-
-```bash
-python scripts/train_tiny.py
-```
 
 ## Project layout
 
