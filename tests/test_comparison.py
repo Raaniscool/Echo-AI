@@ -28,6 +28,8 @@ def test_document_split_keeps_passages_separate():
     train, validation = split_documents("alpha passage\n\nbeta passage\n\ngamma passage", 0.34)
     assert train == "alpha passage\n\nbeta passage"
     assert validation == "gamma passage"
+    train_crlf, validation_crlf = split_documents("first doc\r\n\r\nsecond doc")
+    assert train_crlf == "first doc" and validation_crlf == "second doc"
     with pytest.raises(ValueError):
         split_documents("only one document")
 
