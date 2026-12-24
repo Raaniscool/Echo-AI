@@ -15,6 +15,7 @@ test = ["pytest>=7.4"]
 
 [project.scripts]
 echo-train = "echo.train:main"
+echo-compare = "echo.experiment:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
