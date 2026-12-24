@@ -60,12 +60,31 @@ def test_default_parameter_counts_are_matched():
     assert abs(echo_count - gru_count) / max(echo_count, gru_count) < 0.01
 
 def test_comparison_reports_heldout_loss_and_controls():
-    text = ("First document has enough words for training windows. " * 3
-            + "\n\n" + "Second document has enough words for validation windows. " * 3)
-    results = run_comparison(text, steps=2, batch_size=2, sequence_length=8, seed=2)
+    train = "First document has enough words for training windows. " * 5
+    validation = "Second document has enough words for validation windows. " * 5
+    results = run_comparison(train, validation_text=validation, steps=2,
+                             batch_size=2, sequence_length=8, seed=2)
     assert results["echo"]["parameters"] > 0
     assert results["gru"]["parameters"] > 0
     assert results["echo"]["validation_cross_entropy"] > 0
     assert results["gru"]["validation_cross_entropy"] > 0
-    assert results["comparison"]["validation_document_count"] == 1
+    assert results["comparison"]["validation_bytes"] > 0
     assert results["comparison"]["parameter_difference_percent"] < 1.0
+
+def test_multi_seed_comparison_reports_mean_and_stdev():
+    train = "The quick brown fox jumps over the lazy dog. " * 20
+    validation = "A small bird sings beside the river. " * 8
+    results = run_comparison(train, validation_text=validation, seeds=[11, 22],
+                             steps=2, batch_size=2, sequence_length=8)
+    assert len(results["runs"]) == 2
+    assert results["summary"]["seed_count"] == 2
+    for model in ("echo", "gru"):
+        metrics = results["summary"][model]["validation_cross_entropy"]
+        assert len(metrics["values"]) == 2
+        assert metrics["mean"] > 0
+        assert metrics["stdev"] >= 0
+
+def test_multi_seed_rejects_duplicates():
+    with pytest.raises(ValueError):
+        run_comparison("training text " * 30, validation_text="validation text",
+                       seeds=[5, 5], steps=1, batch_size=1, sequence_length=4)
