@@ -1,44 +1,58 @@
-# First Experiment: ECHO vs a Plain GRU on English Bytes
+# ECHO vs GRU: Controlled Byte-Level Language Experiment
 
-## Question
+## Research question
 
 Does ECHO's learned concept field improve held-out next-byte prediction enough to justify its extra structure and compute, compared with a conventional recurrent model?
 
-## Fair comparison controls
+## Comparison controls
 
 - Both models consume UTF-8 bytes directly. No pretrained tokenizer or embeddings.
-- Both use the same document-level training/validation split, sampled byte windows, optimizer, learning rate, batch size, sequence length, number of updates, and random seed.
-- Validation passages are held out as whole blank-line-delimited documents, not random neighboring bytes.
-- The GRU baseline uses hidden size 130, matching the default ECHO parameter count within 1%. Exact counts and percentage difference are printed.
-- Run multiple seeds for publishable conclusions. One run is only a smoke experiment.
+- Both use the same training text, held-out validation text, sampled byte windows, AdamW optimizer, learning rate, batch size, sequence length, number of updates, and seed.
+- The GRU baseline uses hidden size 130, matching default ECHO parameter count within 1%.
+- Each seed is a paired comparison: ECHO and GRU are both initialized and trained using that seed.
+- The public-domain Alice dataset is split by chapter, not by paragraph or neighboring bytes. The first ten chapters are training; the final two chapters are held out.
 
-## Run
+## Reproduce the first benchmark
 
 ```bash
 pip install -e ".[test]"
-echo-compare path/to/documents.txt --steps 200 --batch-size 8 --sequence-length 64 --output results/run-1.json
+python scripts/prepare_gutenberg.py --output-dir /tmp/echo-alice --validation-chapters 2
+echo-compare /tmp/echo-alice/train.txt --validation-file /tmp/echo-alice/validation.txt --seeds 101,202,303,404,505 --steps 250 --batch-size 8 --sequence-length 64 --output results/alice-five-seed.json
 ```
 
-Input should contain multiple documents separated by blank lines. The final documents become validation data. Keep source/license notes with the dataset and do not train on copyrighted books or scraped material without permission.
+Dataset: *Alice's Adventures in Wonderland* by Lewis Carroll, Project Gutenberg ebook #11. Project Gutenberg identifies it as public domain in the USA. The script downloads it at runtime; the book text is not committed to this repository.
 
-## Reported metrics
+## First result: Alice, five seeds
+
+See [the benchmark report](ALICE_BENCHMARK.md) for the full summary and interpretation.
+
+- ECHO: mean held-out cross-entropy 1.7784 nats/byte (standard deviation 0.0125).
+- GRU: mean held-out cross-entropy 1.9601 nats/byte (standard deviation 0.0257).
+- ECHO's mean held-out cross-entropy was about 9.27% lower.
+- ECHO had 115,648 trainable parameters; GRU had 116,024 (0.324% difference).
+- Mean training time on the same GitHub Actions runner: ECHO 8.55 seconds, GRU 2.20 seconds. This is a hardware-specific measurement; ECHO was about 3.88 times slower.
+- Every one of the five paired seeds favored ECHO on held-out loss.
+
+This is encouraging evidence for this specific setup, not a general claim that ECHO is better. It is one novel, short book with one contiguous chapter split. The result could reflect corpus-specific effects, training dynamics, or other implementation details.
+
+## Metrics
 
 - Trainable parameter count and relative difference.
 - Initial and final sampled training cross-entropy.
 - Held-out mean byte-level cross-entropy (nats per byte).
 - Wall-clock training time on the same machine.
-- Training updates and tokens per update.
+- Mean and standard deviation across seeds.
 
 Lower held-out cross-entropy is better. Training time is hardware-dependent. Do not compare timings across different machines as if they were architectural results.
 
+## Next experiments
+
+1. Repeat on a second public-domain author and a different genre.
+2. Increase training updates and inspect learning curves, not just the final point.
+3. Run ECHO ablations without relationship message passing and without concept slots.
+4. Check whether concept activations remain stable and useful on held-out passages.
+5. Only then consider larger corpora or additional learning objectives.
+
 ## Interpretation limits
 
-A lower validation loss means better next-byte prediction on this test distribution. It does not establish semantic understanding, agency, curiosity, or human-like cognition. If ECHO does not beat the simpler baseline consistently across seeds, simplify or redesign the field rather than treating complexity as evidence of progress.
-
-## Next phases
-
-1. Run at least five seeds on a small, clearly licensed corpus.
-2. Add an ECHO ablation without relationship message passing.
-3. Add an ECHO ablation without concept slots.
-4. Probe whether concept activations carry stable information on held-out passages.
-5. Only then consider larger corpora or additional learning objectives.
+A lower validation loss means better next-byte prediction on this test distribution. It does not establish semantic understanding, agency, curiosity, or human-like cognition. If the advantage disappears across different corpora or seeds, redesign the architecture rather than treating complexity as evidence of progress.
