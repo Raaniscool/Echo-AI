@@ -9,7 +9,7 @@ from pathlib import Path
 SOURCE_URL = "https://www.gutenberg.org/cache/epub/55/pg55.txt"
 START_MARKER = "*** START OF THE PROJECT GUTENBERG EBOOK"
 END_MARKER = "*** END OF THE PROJECT GUTENBERG EBOOK"
-CHAPTER_PATTERN = re.compile(r"(?m)^CHAPTER\s+[IVXLCDM]+\.\s*$")
+CHAPTER_PATTERN = re.compile(r"(?im)^Chapter\s+[IVXLCDM]+\.?\s*$")
 
 
 def extract_chapters(text: str) -> list[str]:
