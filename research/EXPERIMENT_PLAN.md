@@ -11,7 +11,7 @@ Does ECHO's learned concept field improve held-out next-byte prediction enough t
 - The GRU baseline uses hidden size 130, matching default ECHO parameter count within 1%.
 - Each seed is a paired comparison: ECHO and GRU are both initialized and trained using that seed.
 - Alice is split by chapter: first ten chapters train, final two validate.
-- Wizard of Oz is split by chapter: first nineteen chapters train, final five validate. This is a distinct author and genre from Alice.
+- Wizard of Oz is split by chapter: first nineteen chapters train, final five validate.
 
 ## Reproduce Alice
 
@@ -29,24 +29,20 @@ python scripts/prepare_oz.py --output-dir /tmp/echo-oz --validation-chapters 5
 echo-compare /tmp/echo-oz/train.txt --validation-file /tmp/echo-oz/validation.txt --seeds 101,202,303,404,505 --steps 250 --batch-size 8 --sequence-length 64 --output results/oz-five-seed.json
 ```
 
-Dataset: *The Wonderful Wizard of Oz* by L. Frank Baum, Project Gutenberg ebook #55. Project Gutenberg identifies it as public domain in the USA. The first nineteen chapters are training; the final five are held out. The text is downloaded at runtime and is not committed to this repository.
+Dataset: *The Wonderful Wizard of Oz* by L. Frank Baum, Project Gutenberg ebook #55. Project Gutenberg identifies it as public domain in the USA. The first nineteen chapters are training; the final five are held out. The text is downloaded at runtime and is not committed to the repository.
 
-## First result: Alice, five seeds
+## Results so far
 
-See [the Alice benchmark report](ALICE_BENCHMARK.md) for the full summary and interpretation.
+| Corpus | ECHO mean validation loss | GRU mean validation loss | ECHO reduction |
+|---|---:|---:|---:|
+| Alice | 1.7784 | 1.9601 | 9.27% |
+| Wizard of Oz | 1.7548 | 1.9385 | 9.47% |
 
-- ECHO: mean held-out cross-entropy 1.7784 nats/byte (standard deviation 0.0125).
-- GRU: mean held-out cross-entropy 1.9601 nats/byte (standard deviation 0.0257).
-- ECHO's mean held-out cross-entropy was about 9.27% lower.
-- ECHO had 115,648 trainable parameters; GRU had 116,024 (0.324% difference).
-- Mean training time on the same GitHub Actions runner: ECHO 8.55 seconds, GRU 2.20 seconds. This is a hardware-specific measurement; ECHO was about 3.88 times slower.
-- Every one of the five paired seeds favored ECHO on held-out loss.
+Each result uses five paired seeds. ECHO was better in all five seeds on each book. See [ALICE_BENCHMARK.md](ALICE_BENCHMARK.md) and [OZ_BENCHMARK.md](OZ_BENCHMARK.md) for detailed results.
 
-This is encouraging evidence for this specific setup, not a general claim that ECHO is better. It is one novel, short book with one contiguous chapter split. The result could reflect corpus-specific effects, training dynamics, or other implementation details.
+For Wizard of Oz, mean training time was 7.35 seconds for ECHO and 1.89 seconds for GRU on the same GitHub Actions runner, about 3.88 times slower. Timings depend on hardware and implementation.
 
-## Second experiment: Wizard of Oz
-
-The second benchmark uses L. Frank Baum's fantasy-adventure novel, with a chapter-level holdout and the same five seeds and training configuration. Results will be recorded in [OZ_BENCHMARK.md](OZ_BENCHMARK.md) after CI completes. This is a useful cross-author/genre check, but still only one additional book.
+These are encouraging, consistent results across two authors and genres, but two books are still a small benchmark. Both are public-domain fiction with contiguous chapter holdouts. The results are not evidence of semantic understanding, curiosity, agency, or human-like cognition.
 
 ## Metrics
 
@@ -61,12 +57,12 @@ Lower held-out cross-entropy is better. Training time is hardware-dependent. Do 
 
 ## Next experiments
 
-1. Inspect the Wizard of Oz results and compare the direction and size of the ECHO-vs-GRU gap with Alice.
-2. Increase training updates and inspect learning curves, not just the final point.
-3. Run ECHO ablations without relationship message passing and without concept slots.
-4. Check whether concept activations remain stable and useful on held-out passages.
-5. Only then consider larger corpora or additional learning objectives.
+1. Run ablations without relationship message passing and without concept slots to identify which architectural components produce the observed improvement.
+2. Compare learning curves at multiple training budgets, rather than relying on one final checkpoint.
+3. Test more authors, genres, and independently sourced corpora with carefully controlled splits.
+4. Inspect concept activations and determine whether they are stable and useful on held-out passages.
+5. Investigate ECHO's extra runtime and optimize only after preserving a reproducible baseline.
 
 ## Interpretation limits
 
-A lower validation loss means better next-byte prediction on this test distribution. It does not establish semantic understanding, agency, curiosity, or human-like cognition. If the advantage disappears across different corpora or seeds, redesign the architecture rather than treating complexity as evidence of progress.
+A lower validation cross-entropy means better next-byte prediction on these test distributions. It does not establish semantic understanding, agency, curiosity, or human-like cognition. Avoid treating model complexity or a small number of positive benchmarks as proof of progress.
