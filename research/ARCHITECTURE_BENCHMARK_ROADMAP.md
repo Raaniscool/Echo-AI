@@ -6,7 +6,7 @@
 - [x] Add deterministic synthetic sequence tasks.
 - [x] Record accuracy, fit time, inference latency, stored parameter count, and serialized size.
 - [x] Add smoke tests and CI configuration.
-- [ ] Confirm the initial CI run passes and repair any failures.
+- [x] Confirm the initial CI run passes and repair any failures.\n- [x] Complete a first 2,000-train / 600-test smoke benchmark for both initial tasks.
 
 ## Phase 2 — scientific validity
 - [ ] Add validation splits and multi-seed aggregation with mean and standard deviation.
