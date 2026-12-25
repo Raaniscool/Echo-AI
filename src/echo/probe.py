@@ -65,7 +65,7 @@ def summarize_activations(model: NeuralFieldLM, activations: torch.Tensor, *, se
     return {
         "tokens_analyzed": int(activations.shape[0]), "concept_slots": model.num_concepts, "top_k": model.top_k,
         "selection_frequency": selection_frequency, "mean_activation_mass": mean_mass,
-        "normalized_usage_entropy": usage_entropy / math.log(model.num_concepts),
+        "normalized_usage_entropy": (usage_entropy / math.log(model.num_concepts)) if model.num_concepts > 1 else 0.0,
         "effective_slots": effective_slots, "mean_per_token_activation_entropy": token_entropy_mean,
         "mean_pairwise_segment_js_divergence_nats": statistics.mean(divergences) if divergences else 0.0,
         "segment_usage": segment_usage,
@@ -76,6 +76,8 @@ def run_probe(train_text: str, validation_text: str, *, seeds: list[int], steps:
               batch_size: int = 8, sequence_length: int = 64, segments: int = 4) -> dict:
     if not seeds or len(set(seeds)) != len(seeds):
         raise ValueError("seeds must be a non-empty list of unique integers")
+    if segments < 2 or len(encode_text(validation_text)) - 1 < segments:
+        raise ValueError("validation text must contain at least segments + 1 UTF-8 bytes, and segments must be at least 2")
     if not train_text.strip() or not validation_text.strip():
         raise ValueError("training and validation text must be non-empty")
     runs = []
