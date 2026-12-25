@@ -88,4 +88,4 @@ echo-bench --task endpoint_sum --train-size 2000 --test-size 600 --seed 42
 echo-bench --task parity --train-size 2000 --test-size 600 --seed 42
 ~~~
 
-The suite records accuracy, fit time, prediction latency, parameter count, and serialized model size. See research/ARCHITECTURE_REGISTER.md, research/BENCHMARK_PROTOCOL.md, and research/ARCHITECTURE_BENCHMARK_ROADMAP.md. Several candidates are deliberately simplified first-pass proxies; each limitation is documented in the register.
+The suite records accuracy, fit time, prediction latency, stored numeric-state size (including memory exemplars), and serialized model size. See research/ARCHITECTURE_REGISTER.md, research/BENCHMARK_PROTOCOL.md, and research/ARCHITECTURE_BENCHMARK_ROADMAP.md. Several candidates are deliberately simplified first-pass proxies; each limitation is documented in the register.
