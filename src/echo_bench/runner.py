@@ -43,7 +43,7 @@ def run_benchmark(*, task="endpoint_sum", train_size=2000, test_size=600,
             "accuracy": float(np.mean(predictions == y_test)),
             "fit_seconds": fit_seconds,
             "predict_ms_per_sample": 1000.0 * predict_seconds / test_size,
-            "parameter_count": model.parameter_count(),
+            "stored_numeric_values": model.stored_numeric_values(),
             "serialized_bytes": len(pickle.dumps(model, protocol=pickle.HIGHEST_PROTOCOL)),
         })
     return {
