@@ -64,7 +64,7 @@ def run_benchmark(*, task="endpoint_sum", train_size=2000, test_size=600,
 
 def main():
     parser = argparse.ArgumentParser(description="Run the ECHO-AI architecture benchmark.")
-    parser.add_argument("--task", choices=["endpoint_sum", "parity"], default="endpoint_sum")
+    parser.add_argument("--task", choices=["token_presence", "endpoint_sum", "parity"], default="endpoint_sum")
     parser.add_argument("--train-size", type=int, default=2000)
     parser.add_argument("--test-size", type=int, default=600)
     parser.add_argument("--seed", type=int, default=42)
