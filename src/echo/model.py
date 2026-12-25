@@ -81,6 +81,13 @@ class NeuralFieldLM(nn.Module):
         return logits, next_state, activations
 
     def forward(self, token_ids: Tensor, state: Optional[Tensor] = None) -> tuple[Tensor, Tensor, Tensor]:
+        logits, final_state, activations, _ = self.forward_with_representations(token_ids, state)
+        return logits, final_state, activations
+
+    def forward_with_representations(
+        self, token_ids: Tensor, state: Optional[Tensor] = None
+    ) -> tuple[Tensor, Tensor, Tensor, Tensor]:
+        """Return logits, final state, concept activations, and per-byte recurrent states."""
         if token_ids.ndim != 2 or token_ids.shape[0] == 0 or token_ids.shape[1] == 0:
             raise ValueError("token_ids must have non-empty shape [batch, time]")
         if token_ids.dtype != torch.long:
@@ -89,10 +96,16 @@ class NeuralFieldLM(nn.Module):
             state = self.initial_state(token_ids.shape[0], token_ids.device)
         if state.shape != (token_ids.shape[0], self.hidden_dim):
             raise ValueError("initial state has an incompatible shape")
-        logits_steps, activation_steps = [], []
+        logits_steps, activation_steps, state_steps = [], [], []
         current = state
         for index in range(token_ids.shape[1]):
             logits, current, activations = self.step(token_ids[:, index], current)
             logits_steps.append(logits)
             activation_steps.append(activations)
-        return torch.stack(logits_steps, 1), current, torch.stack(activation_steps, 1)
+            state_steps.append(current)
+        return (
+            torch.stack(logits_steps, 1),
+            current,
+            torch.stack(activation_steps, 1),
+            torch.stack(state_steps, 1),
+        )
