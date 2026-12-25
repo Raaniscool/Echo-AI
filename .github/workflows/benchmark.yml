@@ -12,7 +12,7 @@ permissions:
 jobs:
   benchmark:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - name: Check out research branch
         uses: actions/checkout@v4
@@ -72,10 +72,27 @@ jobs:
           --sequence-length 64
           --segments 4
           --output results/concept-probe-results.json
+      - name: Prepare public-domain Darwin science corpus
+        run: python scripts/prepare_darwin.py --output-dir /tmp/echo-darwin --validation-chapters 3
+      - name: Run frozen linguistic surface-feature probes on all three corpora
+        run: >-
+          echo-linguistic-probe
+          --alice-train /tmp/echo-alice/train.txt
+          --alice-validation /tmp/echo-alice/validation.txt
+          --oz-train /tmp/echo-oz/train.txt
+          --oz-validation /tmp/echo-oz/validation.txt
+          --darwin-train /tmp/echo-darwin/train.txt
+          --darwin-validation /tmp/echo-darwin/validation.txt
+          --seeds 101,202,303,404,505
+          --steps 250
+          --batch-size 8
+          --sequence-length 64
+          --probe-epochs 20
+          --output results/linguistic-probe-results.json
       - name: Upload benchmark reports
         uses: actions/upload-artifact@v4
         with:
-          name: echo-gru-two-corpus-benchmarks
+          name: echo-three-corpus-research-benchmarks
           path: |
             results/*.json
             /tmp/echo-alice/SOURCE.txt
