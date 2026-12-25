@@ -30,3 +30,13 @@ def test_runner_returns_all_models():
     assert len(report["results"]) == 10
     assert {row["model"] for row in report["results"]} == set(MODEL_FACTORIES)
     assert all(0.0 <= row["accuracy"] <= 1.0 for row in report["results"])
+
+
+def test_token_presence_task_has_binary_labels():
+    x_train, y_train, x_test, y_test = make_train_test(
+        80, 30, seed=19, task="token_presence"
+    )
+    assert x_train.shape == (80, 6, 8)
+    assert x_test.shape == (30, 6, 8)
+    assert set(np.unique(y_train)).issubset({0, 1})
+    assert set(np.unique(y_test)).issubset({0, 1})
