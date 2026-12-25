@@ -24,3 +24,12 @@ jobs:
         run: python -m pip install -e ".[test]"
       - name: Run complete test suite
         run: python -m pytest
+      - name: Train every architecture on endpoint-sum task
+        run: echo-bench --task endpoint_sum --train-size 2000 --test-size 600 --seed 42 --output reports/endpoint_sum
+      - name: Train every architecture on parity task
+        run: echo-bench --task parity --train-size 2000 --test-size 600 --seed 42 --output reports/parity
+      - name: Upload architecture benchmark reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: echo-architecture-candidate-benchmarks
+          path: reports/
