@@ -18,6 +18,7 @@ echo-train = "echo.train:main"
 echo-compare = "echo.experiment:main"
 echo-ablate = "echo.ablation:main"
 echo-probe = "echo.probe:main"
+echo-linguistic-probe = "echo.linguistic_probe:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
