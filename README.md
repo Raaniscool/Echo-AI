@@ -20,13 +20,7 @@ Train ECHO:
 echo-train path/to/english.txt --steps 100 --checkpoint checkpoints/echo-v0.1.pt
 ```
 
-Compare ECHO with the GRU baseline using a single text file containing blank-line-separated documents:
-
-```bash
-echo-compare path/to/documents.txt --steps 200 --batch-size 8 --sequence-length 64 --output results/comparison.json
-```
-
-For a fairer multi-seed run with an explicit validation file:
+Compare ECHO with the GRU baseline:
 
 ```bash
 echo-compare train.txt --validation-file validation.txt --seeds 101,202,303,404,505 --steps 250 --batch-size 8 --sequence-length 64 --output results/five-seed.json
@@ -39,12 +33,18 @@ python scripts/prepare_gutenberg.py --output-dir data/alice --validation-chapter
 python scripts/prepare_oz.py --output-dir data/oz --validation-chapters 5
 ```
 
-- Alice: Project Gutenberg ebook #11, Lewis Carroll; first ten chapters train, final two chapters validate.
-- Wizard of Oz: Project Gutenberg ebook #55, L. Frank Baum; first nineteen chapters train, final five chapters validate.
+Probe learned concept-slot usage after preparing both corpora:
 
-Both scripts download the texts at runtime. See `research/ALICE_BENCHMARK.md`, `research/OZ_BENCHMARK.md`, and `research/EXPERIMENT_PLAN.md`.
+```bash
+echo-probe --alice-train data/alice/train.txt --alice-validation data/alice/validation.txt --oz-train data/oz/train.txt --oz-validation data/oz/validation.txt --seeds 101,202,303,404,505 --steps 250 --batch-size 8 --sequence-length 64 --segments 4 --output results/concept-probe-results.json
+```
 
-GitHub Actions runs tests, the five-seed comparisons, and four-way component ablations on both corpora when this research branch is updated. Ablations compare full ECHO, ECHO without relationship message passing, ECHO without concept-slot processing, and the GRU baseline. JSON reports are uploaded as a workflow artifact.
+The probe measures per-slot selection frequency and activation mass, aggregate usage entropy, effective slot count, activation entropy, changes in allocation across held-out segments, and similarity between learned value vectors. These are structural diagnostics, not evidence that slots have human-readable meanings. See `research/CONCEPT_PROBE_PLAN.md`.
+
+- Alice: Project Gutenberg ebook #11, Lewis Carroll; first ten chapters train, final two validate.
+- Wizard of Oz: Project Gutenberg ebook #55, L. Frank Baum; first nineteen chapters train, final five validate.
+
+Both scripts download texts at runtime. GitHub Actions runs tests, five-seed comparisons, component ablations, and concept-slot probes on both corpora. JSON reports are uploaded as a workflow artifact.
 
 ## Project layout
 
@@ -52,11 +52,11 @@ GitHub Actions runs tests, the five-seed comparisons, and four-way component abl
 - `src/echo/baseline.py` — conventional byte-level GRU baseline.
 - `src/echo/data.py` — UTF-8 byte encoding and next-byte batch sampling.
 - `src/echo/train.py` — ECHO training and checkpoint utilities.
-- `src/echo/experiment.py` — shared training, document split, held-out evaluation, multi-seed comparison CLI.
+- `src/echo/experiment.py` — shared training, held-out evaluation, and comparison CLI.
 - `src/echo/ablation.py` — paired component ablations and `echo-ablate` CLI.
-- `scripts/prepare_gutenberg.py` — downloads and splits the Alice corpus by chapter.
-- `scripts/prepare_oz.py` — downloads and splits The Wonderful Wizard of Oz by chapter.
-- `tests/` — model, data, training, baseline, dataset-preparation, and experiment tests.
+- `src/echo/probe.py` — held-out concept-slot diagnostics and `echo-probe` CLI.
+- `scripts/` — public-domain corpus preparation.
+- `tests/` — model, data, training, comparison, ablation, and probe tests.
 - `research/` — architecture, experiment plans, and recorded results.
 
 ## Important limitations
