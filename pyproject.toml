@@ -8,7 +8,7 @@ version = "0.1.0"
 description = "Experimental recurrent neural field for learning language from raw bytes"
 readme = "README.md"
 requires-python = ">=3.10"
-dependencies = ["torch>=2.1"]
+dependencies = ["torch>=2.1", "numpy>=1.24"]
 
 [project.optional-dependencies]
 test = ["pytest>=7.4"]
@@ -19,6 +19,7 @@ echo-compare = "echo.experiment:main"
 echo-ablate = "echo.ablation:main"
 echo-probe = "echo.probe:main"
 echo-linguistic-probe = "echo.linguistic_probe:main"
+echo-bench = "echo_bench.runner:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
