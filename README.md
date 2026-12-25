@@ -84,6 +84,7 @@ The existing ECHO Neural Field and GRU comparison remains the primary byte-level
 Install the existing project and test dependencies, then run:
 
 ~~~bash
+echo-bench --task token_presence --train-size 2000 --test-size 600 --seed 42
 echo-bench --task endpoint_sum --train-size 2000 --test-size 600 --seed 42
 echo-bench --task parity --train-size 2000 --test-size 600 --seed 42
 ~~~
