@@ -36,39 +36,48 @@ def byte_class(value: int) -> int:
     return 6
 
 
-def extract_representations(model: NeuralFieldLM, text: str, *, sequence_length: int = 128) -> dict[str, torch.Tensor]:
-    """Collect frozen features after each input byte; labels describe the next byte."""
-    if sequence_length <= 0:
-        raise ValueError("sequence_length must be positive")
+def extract_representations(model: NeuralFieldLM, text: str, *, sequence_length: int = 128,
+                             max_examples: int = 24000, seed: int = 0) -> dict[str, torch.Tensor]:
+    """Collect sampled frozen features while still processing every byte sequentially."""
+    if sequence_length <= 0 or max_examples <= 0:
+        raise ValueError("sequence_length and max_examples must be positive")
     data = encode_text(text).to(next(model.parameters()).device)
     if data.numel() < 2:
         raise ValueError("text must contain at least two UTF-8 bytes")
     inputs, targets = data[:-1], data[1:]
+    count = inputs.numel()
+    if count > max_examples:
+        generator = torch.Generator().manual_seed(seed)
+        chosen = torch.randperm(count, generator=generator)[:max_examples].sort().values.tolist()
+    else:
+        chosen = list(range(count))
     model.eval()
     state = None
-    concepts, hidden = [], []
+    concepts, hidden, selected_inputs, selected_targets = [], [], [], []
+    cursor = 0
     with torch.no_grad():
-        for start in range(0, inputs.numel(), sequence_length):
-            x = inputs[start:start + sequence_length].unsqueeze(0)
+        for start in range(0, count, sequence_length):
+            stop = min(start + sequence_length, count)
+            x = inputs[start:stop].unsqueeze(0)
             _, state, activations, states = model.forward_with_representations(x, state)
-            concepts.append(activations.squeeze(0).cpu())
-            hidden.append(states.squeeze(0).cpu())
+            local = []
+            while cursor < len(chosen) and chosen[cursor] < stop:
+                local.append(chosen[cursor] - start)
+                cursor += 1
+            if local:
+                index = torch.tensor(local, dtype=torch.long)
+                concepts.append(activations.squeeze(0).cpu().index_select(0, index))
+                hidden.append(states.squeeze(0).cpu().index_select(0, index))
+                selected_inputs.append(inputs[start:stop].cpu().index_select(0, index))
+                selected_targets.append(targets[start:stop].cpu().index_select(0, index))
+    sampled_inputs = torch.cat(selected_inputs)
+    sampled_targets = torch.cat(selected_targets)
     return {
         "concept_slots": torch.cat(concepts),
         "recurrent_state": torch.cat(hidden),
-        "byte_identity": F.one_hot(inputs.cpu(), num_classes=256).float(),
-        "labels": torch.tensor([byte_class(int(value)) for value in targets.cpu().tolist()], dtype=torch.long),
+        "byte_identity": F.one_hot(sampled_inputs, num_classes=256).float(),
+        "labels": torch.tensor([byte_class(int(value)) for value in sampled_targets.tolist()], dtype=torch.long),
     }
-
-
-def _sample(features: dict[str, torch.Tensor], limit: int, seed: int) -> dict[str, torch.Tensor]:
-    count = features["labels"].numel()
-    if count <= limit:
-        return features
-    generator = torch.Generator().manual_seed(seed)
-    indices = torch.randperm(count, generator=generator)[:limit].sort().values
-    return {key: value[indices] for key, value in features.items()}
-
 
 def _metrics(predictions: torch.Tensor, labels: torch.Tensor) -> dict:
     accuracy = float((predictions == labels).float().mean())
@@ -151,9 +160,12 @@ def run_linguistic_probe(train_text: str, validation_text: str, *, seeds: list[i
         model = NeuralFieldLM()
         _, training_seconds = train_model(model, train_text, steps=steps, batch_size=batch_size,
             sequence_length=sequence_length, learning_rate=3e-3, seed=seed)
-        train_features = _sample(extract_representations(model, train_text), max_train_examples, seed)
-        validation_features = _sample(extract_representations(model, validation_text),
-                                      max_validation_examples, seed + 1)
+        train_features = extract_representations(
+            model, train_text, max_examples=max_train_examples, seed=seed
+        )
+        validation_features = extract_representations(
+            model, validation_text, max_examples=max_validation_examples, seed=seed + 1
+        )
         y_train, y_validation = train_features["labels"], validation_features["labels"]
         class_counts = {
             "train": {name: int((y_train == index).sum()) for index, name in enumerate(CLASS_NAMES)},
