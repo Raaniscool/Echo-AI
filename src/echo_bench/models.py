@@ -62,15 +62,24 @@ class BaseModel(ABC):
     def predict(self, x):
         return np.argmax(self.predict_scores(x), axis=1)
 
-    def parameter_count(self):
-        return sum(int(v.size) for v in vars(self).values() if isinstance(v, np.ndarray))
+    def stored_numeric_values(self):
+        """Count numeric values held directly or inside list/tuple containers."""
+        def count(value):
+            if isinstance(value, np.ndarray):
+                return int(value.size)
+            if isinstance(value, (list, tuple)):
+                return sum(count(item) for item in value)
+            if isinstance(value, dict):
+                return sum(count(item) for item in value.values())
+            return 0
+        return sum(count(value) for value in vars(self).values())
 
 
 class BaselineMLP(BaseModel):
     """Conventional one-hidden-layer MLP trained by minibatch backpropagation."""
     name = "BASELINE"
 
-    def __init__(self, *, seed=42, hidden=48, epochs=30, learning_rate=0.05, batch_size=64):
+    def __init__(self, *, seed=42, hidden=64, epochs=100, learning_rate=0.03, batch_size=64):
         super().__init__(seed=seed)
         self.hidden, self.epochs = hidden, epochs
         self.learning_rate, self.batch_size = learning_rate, batch_size
@@ -148,10 +157,12 @@ class CTARecurrent(BaseModel):
 
     def _encode(self, x):
         x = np.asarray(x, dtype=np.float32)
-        rng = np.random.default_rng(self.seed)
-        win = rng.normal(0, 0.5, (x.shape[2], self.state_size)).astype(np.float32)
-        wrec = rng.normal(0, 1, (self.state_size, self.state_size)).astype(np.float32)
-        wrec *= 0.75 / max(float(np.linalg.norm(wrec, ord=2)), 1e-6)
+        if not hasattr(self, "win"):
+            rng = np.random.default_rng(self.seed)
+            self.win = rng.normal(0, 0.5, (x.shape[2], self.state_size)).astype(np.float32)
+            self.wrec = rng.normal(0, 1, (self.state_size, self.state_size)).astype(np.float32)
+            self.wrec *= 0.75 / max(float(np.linalg.norm(self.wrec, ord=2)), 1e-6)
+        win, wrec = self.win, self.wrec
         state = np.zeros((len(x), self.state_size), dtype=np.float32)
         states = []
         for t in range(x.shape[1]):
@@ -180,8 +191,10 @@ class CELLReservoir(BaseModel):
 
     def _encode(self, x):
         x = np.asarray(x, dtype=np.float32)
-        rng = np.random.default_rng(self.seed)
-        win = rng.normal(0, 0.65, (x.shape[2], self.cells)).astype(np.float32)
+        if not hasattr(self, "win"):
+            rng = np.random.default_rng(self.seed)
+            self.win = rng.normal(0, 0.65, (x.shape[2], self.cells)).astype(np.float32)
+        win = self.win
         state = np.zeros((len(x), self.cells), dtype=np.float32)
         states = []
         for t in range(x.shape[1]):
