@@ -5,13 +5,13 @@
 Two generated tasks are available:
 
 - endpoint_sum: predict (first_token + last_token) mod 4.
-- parity: predict whether the count of odd-valued tokens is even or odd.
+- parity: predict whether the count of odd-valued tokens is even or odd.\n- token_presence: predict whether symbol zero appears anywhere in the sequence; this is a simple sanity task.
 
 Each sample is a sequence of six symbols from a vocabulary of eight, represented as one-hot vectors. Train and test datasets are independently generated from separate deterministic seeds.
 
 ## Required records
 
-For each architecture and seed, save task, seed, train size, test size, test accuracy, fit wall-clock time, prediction milliseconds per example, numeric parameter count where applicable, serialized model size, and Python/NumPy/platform metadata.
+For each architecture and seed, save task, seed, train size, test size, test accuracy, fit wall-clock time, prediction milliseconds per example, stored numeric-state value count (including memory exemplars and codebooks), serialized model size, and Python/NumPy/platform metadata.
 
 ## Fairness and known limitations
 
