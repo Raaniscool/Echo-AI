@@ -17,6 +17,7 @@ test = ["pytest>=7.4"]
 echo-train = "echo.train:main"
 echo-compare = "echo.experiment:main"
 echo-ablate = "echo.ablation:main"
+echo-probe = "echo.probe:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
