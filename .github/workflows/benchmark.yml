@@ -59,6 +59,19 @@ jobs:
           --batch-size 8
           --sequence-length 64
           --output results/ablation-results.json
+      - name: Probe concept slots on both corpora
+        run: >-
+          echo-probe
+          --alice-train /tmp/echo-alice/train.txt
+          --alice-validation /tmp/echo-alice/validation.txt
+          --oz-train /tmp/echo-oz/train.txt
+          --oz-validation /tmp/echo-oz/validation.txt
+          --seeds 101,202,303,404,505
+          --steps 250
+          --batch-size 8
+          --sequence-length 64
+          --segments 4
+          --output results/concept-probe-results.json
       - name: Upload benchmark reports
         uses: actions/upload-artifact@v4
         with:
