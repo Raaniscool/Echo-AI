@@ -44,7 +44,16 @@ The probe measures per-slot selection frequency and activation mass, aggregate u
 - Alice: Project Gutenberg ebook #11, Lewis Carroll; first ten chapters train, final two validate.
 - Wizard of Oz: Project Gutenberg ebook #55, L. Frank Baum; first nineteen chapters train, final five validate.
 
-Both scripts download texts at runtime. GitHub Actions runs tests, five-seed comparisons, component ablations, and concept-slot probes on both corpora. JSON reports are uploaded as a workflow artifact.
+The corpus scripts download texts at runtime. GitHub Actions runs tests, five-seed comparisons, component ablations, and concept-slot probes on Alice and Oz, then runs frozen linguistic probes on Alice, Oz, and Darwin. JSON reports and source metadata are uploaded as a workflow artifact.
+Run the frozen linguistic surface-feature experiment (also prepares a third, nonfiction corpus):
+
+```bash
+python scripts/prepare_darwin.py --output-dir data/darwin --validation-chapters 3
+echo-linguistic-probe --alice-train data/alice/train.txt --alice-validation data/alice/validation.txt --oz-train data/oz/train.txt --oz-validation data/oz/validation.txt --darwin-train data/darwin/train.txt --darwin-validation data/darwin/validation.txt --seeds 101,202,303,404,505 --steps 250 --batch-size 8 --sequence-length 64 --probe-epochs 20 --output results/linguistic-probe-results.json
+```
+
+The probe predicts the category of the next byte from frozen concept activations, recurrent state, both combined, and a one-hot current-byte baseline. It reports accuracy, balanced accuracy, macro-F1, and per-class metrics. The targets are surface-byte categories, not semantic labels. See `research/LINGUISTIC_PROBE_PLAN.md`.
+
 
 ## Project layout
 
@@ -54,7 +63,7 @@ Both scripts download texts at runtime. GitHub Actions runs tests, five-seed com
 - `src/echo/train.py` — ECHO training and checkpoint utilities.
 - `src/echo/experiment.py` — shared training, held-out evaluation, and comparison CLI.
 - `src/echo/ablation.py` — paired component ablations and `echo-ablate` CLI.
-- `src/echo/probe.py` — held-out concept-slot diagnostics and `echo-probe` CLI.
+- `src/echo/probe.py` — held-out concept-slot diagnostics and `echo-probe` CLI.\n- `src/echo/linguistic_probe.py` — frozen linear probes for next-byte surface categories.\n- `scripts/prepare_darwin.py` — public-domain science nonfiction corpus preparation.
 - `scripts/` — public-domain corpus preparation.
 - `tests/` — model, data, training, comparison, ablation, and probe tests.
 - `research/` — architecture, experiment plans, and recorded results.
