@@ -97,3 +97,4 @@ jobs:
             results/*.json
             /tmp/echo-alice/SOURCE.txt
             /tmp/echo-oz/SOURCE.txt
+            /tmp/echo-darwin/SOURCE.txt
