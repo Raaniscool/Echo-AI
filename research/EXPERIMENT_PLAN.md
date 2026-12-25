@@ -55,3 +55,10 @@ The `echo-probe` command trains ECHO across five seeds on both existing corpora 
 Lower held-out cross-entropy is better. Training time is hardware-dependent. Concept usage statistics do not establish what a slot represents. Segment divergence measures allocation changes, not semantic stability. Vector similarity is a geometric diagnostic only.
 
 A lower validation cross-entropy means better next-byte prediction on these test distributions. It does not establish semantic understanding, agency, curiosity, or human-like cognition. Avoid treating model complexity or a small number of positive benchmarks as proof of progress.
+
+
+## Frozen linguistic surface-feature probe
+
+A separate post-training diagnostic now evaluates whether concept activations and recurrent states make simple byte-level language categories linearly decodable. It predicts the category of the *next* byte from the current-byte representation, with comparisons against recurrent state alone, concept slots alone, their concatenation, current-byte identity, and a majority baseline. ECHO is frozen while the linear probes are fitted.
+
+The experiment uses Alice, Wizard of Oz, and Darwin's *On the Origin of Species* (Project Gutenberg ebook #1228), adding science nonfiction and a third author. See [LINGUISTIC_PROBE_PLAN.md](LINGUISTIC_PROBE_PLAN.md) for categories, controls, and interpretation limits. These are surface-byte categories, not semantic or grammatical understanding.
