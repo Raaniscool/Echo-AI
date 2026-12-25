@@ -29,7 +29,7 @@ python scripts/prepare_oz.py --output-dir /tmp/echo-oz --validation-chapters 5
 echo-compare /tmp/echo-oz/train.txt --validation-file /tmp/echo-oz/validation.txt --seeds 101,202,303,404,505 --steps 250 --batch-size 8 --sequence-length 64 --output results/oz-five-seed.json
 ```
 
-Dataset: *The Wonderful Wizard of Oz* by L. Frank Baum, Project Gutenberg ebook #55. Project Gutenberg identifies it as public domain in the USA. The first nineteen chapters are training; the final five are held out. The text is downloaded at runtime and is not committed to the repository.
+Dataset: *The Wonderful Wizard of Oz* by L. Frank Baum, Project Gutenberg ebook #55. Project Gutenberg identifies this ebook as public domain in the USA. The first nineteen chapters are training; the final five are held out.
 
 ## Results so far
 
@@ -40,38 +40,18 @@ Dataset: *The Wonderful Wizard of Oz* by L. Frank Baum, Project Gutenberg ebook 
 
 Each result uses five paired seeds. ECHO was better in all five seeds on each book. See [ALICE_BENCHMARK.md](ALICE_BENCHMARK.md) and [OZ_BENCHMARK.md](OZ_BENCHMARK.md) for detailed results.
 
-For Wizard of Oz, mean training time was 7.35 seconds for ECHO and 1.89 seconds for GRU on the same GitHub Actions runner, about 3.88 times slower. Timings depend on hardware and implementation.
+These are encouraging results across two authors, but two books remain a very small benchmark. Both are public-domain fiction with contiguous chapter holdouts. The results are not evidence of semantic understanding, curiosity, agency, or human-like cognition.
 
-These are encouraging, consistent results across two authors and genres, but two books are still a small benchmark. Both are public-domain fiction with contiguous chapter holdouts. The results are not evidence of semantic understanding, curiosity, agency, or human-like cognition.
+## Component ablation experiment
 
-## Metrics
+The `echo-ablate` command compares full ECHO, ECHO without relationship message passing, ECHO without concept-slot processing, and the plain GRU baseline. This is a component-removal study, not a perfectly parameter-matched comparison for every ablation. See [ABLATION_RESULTS.md](ABLATION_RESULTS.md).
 
-- Trainable parameter count and relative difference.
-- Initial and final sampled training cross-entropy.
-- Held-out mean byte-level cross-entropy (nats per byte).
-- Wall-clock training time on the same machine.
-- Mean and standard deviation across seeds.
-- Per-seed paired differences, to check whether an average hides inconsistent results.
+## Concept-slot probing experiment
 
-Lower held-out cross-entropy is better. Training time is hardware-dependent. Do not compare timings across different machines as if they were architectural results.
+The `echo-probe` command trains ECHO across five seeds on both existing corpora and measures held-out slot selection frequency, activation mass, aggregate usage entropy, effective slot count, per-token activation entropy, segment-level Jensen-Shannon divergence, and value-vector cosine similarity. Recurrent state is carried across validation chunks. Slot IDs are not aligned across seeds, so compare aggregate statistics rather than matching individual slot indices. These measurements are structural diagnostics, not semantic labels. See [CONCEPT_PROBE_PLAN.md](CONCEPT_PROBE_PLAN.md).
 
-## Component ablation experiment (implemented)
+## Metrics and interpretation
 
-The `echo-ablate` command runs four paired configurations on each corpus: full ECHO, ECHO without relationship message passing, ECHO without concept-slot processing, and the plain GRU baseline. Each uses the same five seeds, optimizer, learning rate, training windows, sequence length, batch size, and update count. Disabled ECHO pathways are frozen and excluded from the reported trainable-parameter count. The recurrent core and prediction head remain unchanged. This is a component-removal study, not a perfectly parameter-matched comparison for every ablation; interpret differences as evidence about contribution, not definitive proof.
-
-Reproduce both corpora after preparing them:
-
-```bash
-echo-ablate --alice-train /tmp/echo-alice/train.txt --alice-validation /tmp/echo-alice/validation.txt --oz-train /tmp/echo-oz/train.txt --oz-validation /tmp/echo-oz/validation.txt --seeds 101,202,303,404,505 --steps 250 --batch-size 8 --sequence-length 64 --output results/ablation-results.json
-```
-
-## Next experiments
-
-1. Compare learning curves at multiple training budgets, rather than relying on one final checkpoint.
-2. Test more authors, genres, and independently sourced corpora with carefully controlled splits.
-3. Inspect concept activations and determine whether they are stable and useful on held-out passages.
-4. Investigate ECHO's extra runtime and optimize only after preserving a reproducible baseline.
-
-## Interpretation limits
+Lower held-out cross-entropy is better. Training time is hardware-dependent. Concept usage statistics do not establish what a slot represents. Segment divergence measures allocation changes, not semantic stability. Vector similarity is a geometric diagnostic only.
 
 A lower validation cross-entropy means better next-byte prediction on these test distributions. It does not establish semantic understanding, agency, curiosity, or human-like cognition. Avoid treating model complexity or a small number of positive benchmarks as proof of progress.
