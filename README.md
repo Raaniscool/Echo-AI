@@ -75,3 +75,18 @@ The probe predicts the category of the next byte from frozen concept activations
 - The objective is next-byte prediction. Curiosity, semantic understanding, and autonomous experimentation are future research questions, not current capabilities.
 - Text-only training does not ground language in physical experience.
 - Two books are still a very small benchmark. Results must be replicated on more authors, genres, and independently sourced corpora.
+
+
+## Experimental architecture candidate benchmark
+
+The existing ECHO Neural Field and GRU comparison remains the primary byte-level language experiment. A separate experimental suite now prototypes nine alternative architecture ideas alongside a conventional MLP baseline on controlled synthetic sequence tasks. These tests are an early architecture screen, not a replacement for the language benchmarks and not evidence of language understanding.
+
+Install the existing project and test dependencies, then run:
+
+~~~bash
+echo-bench --task token_presence --train-size 2000 --test-size 600 --seed 42
+echo-bench --task endpoint_sum --train-size 2000 --test-size 600 --seed 42
+echo-bench --task parity --train-size 2000 --test-size 600 --seed 42
+~~~
+
+The suite records accuracy, fit time, prediction latency, stored numeric-state size (including memory exemplars), and serialized model size. See research/ARCHITECTURE_REGISTER.md, research/BENCHMARK_PROTOCOL.md, and research/ARCHITECTURE_BENCHMARK_ROADMAP.md. Several candidates are deliberately simplified first-pass proxies; each limitation is documented in the register.
