@@ -28,6 +28,8 @@ jobs:
         run: echo-bench --task endpoint_sum --train-size 2000 --test-size 600 --seed 42 --output reports/endpoint_sum
       - name: Train every architecture on parity task
         run: echo-bench --task parity --train-size 2000 --test-size 600 --seed 42 --output reports/parity
+      - name: Train every architecture on token-presence task
+        run: echo-bench --task token_presence --train-size 2000 --test-size 600 --seed 42 --output reports/token_presence
       - name: Upload architecture benchmark reports
         uses: actions/upload-artifact@v4
         with:
