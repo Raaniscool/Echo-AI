@@ -75,3 +75,16 @@ def test_recurrent_state_changes_with_new_observations():
         state_a = model(first)[1]
         state_b = model(second)[1]
     assert not torch.allclose(state_a, state_b)
+
+
+def test_forward_with_representations_matches_regular_forward():
+    model = small_model().eval()
+    tokens = torch.randint(0, 256, (2, 7), dtype=torch.long)
+    with torch.no_grad():
+        logits, state, activations = model(tokens)
+        detailed_logits, detailed_state, detailed_activations, hidden = model.forward_with_representations(tokens)
+    assert torch.allclose(logits, detailed_logits, atol=1e-6)
+    assert torch.allclose(state, detailed_state, atol=1e-6)
+    assert torch.allclose(activations, detailed_activations, atol=1e-6)
+    assert hidden.shape == (2, 7, model.hidden_dim)
+    assert torch.allclose(hidden[:, -1], state, atol=1e-6)
