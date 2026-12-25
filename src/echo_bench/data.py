@@ -6,7 +6,7 @@ from typing import Literal
 
 import numpy as np
 
-TaskName = Literal["endpoint_sum", "parity"]
+TaskName = Literal["token_presence", "endpoint_sum", "parity"]
 
 
 def make_dataset(
@@ -30,13 +30,15 @@ def make_dataset(
         raise ValueError("sequence_length must be at least 2")
     if vocabulary_size < 4:
         raise ValueError("vocabulary_size must be at least 4")
-    if task not in ("endpoint_sum", "parity"):
+    if task not in ("token_presence", "endpoint_sum", "parity"):
         raise ValueError(f"unsupported task: {task}")
 
     rng = np.random.default_rng(seed)
     tokens = rng.integers(0, vocabulary_size, size=(n_samples, sequence_length))
     features = np.eye(vocabulary_size, dtype=np.float32)[tokens]
-    if task == "endpoint_sum":
+    if task == "token_presence":
+        labels = np.any(tokens == 0, axis=1).astype(np.int64)
+    elif task == "endpoint_sum":
         labels = (tokens[:, 0] + tokens[:, -1]) % 4
     else:
         labels = np.sum(tokens % 2, axis=1) % 2
