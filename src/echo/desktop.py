@@ -106,8 +106,8 @@ class EchoDesktop:
         return tk.Frame(parent, bg=self.PANEL, padx=17, pady=15, **kwargs)
 
     def label(self, parent: tk.Widget, text: str, muted: bool = False, **kwargs) -> tk.Label:
-        return tk.Label(parent, text=text, bg=self.PANEL,
-                        fg=self.MUTED if muted else self.FG, **kwargs)
+        color = kwargs.pop("fg", None) or (self.MUTED if muted else self.FG)
+        return tk.Label(parent, text=text, bg=self.PANEL, fg=color, **kwargs)
 
     def field(self, parent: tk.Widget, text: str, variable: tk.Variable, width: int = 0) -> ttk.Entry:
         self.label(parent, text, muted=True, font=("Segoe UI Semibold", 9)).pack(anchor="w", pady=(9, 4))
@@ -157,7 +157,7 @@ class EchoDesktop:
 
         box = self.panel(area)
         box.pack(fill="both", expand=True)
-        self.label(box, "PROMPT CONTINUATION", fg=self.ACCENT if False else None,
+        self.label(box, "PROMPT CONTINUATION", fg=self.ACCENT,
                    font=("Segoe UI Semibold", 9)).pack(anchor="w")
         self.chat_log = ScrolledText(box, wrap="word", height=18, bg="#0e1728", fg=self.FG,
                                      insertbackground=self.FG, relief="flat", padx=13, pady=11,
@@ -218,25 +218,25 @@ class EchoDesktop:
                    muted=True, font=("Segoe UI", 8)).pack(anchor="w", pady=(8, 0))
 
         self.label(right, "MODEL", muted=True, font=("Segoe UI Semibold", 9)).pack(anchor="w")
-        self.field(right, "Architecture", self.model_kind)
+        self.label(right, "Architecture", muted=True, font=("Segoe UI Semibold", 9)).pack(anchor="w", pady=(9, 4))
         self.kind_combo = ttk.Combobox(right, textvariable=self.model_kind, state="readonly",
                                        values=list(MODEL_LABELS))
         self.kind_combo.pack(fill="x")
         self.kind_combo.bind("<<ComboboxSelected>>", lambda _e: self.refresh_resume())
-        self.field(right, "Starting checkpoint", self.resume_name)
+        self.label(right, "Starting checkpoint", muted=True, font=("Segoe UI Semibold", 9)).pack(anchor="w", pady=(9, 4))
         self.resume_combo = ttk.Combobox(right, textvariable=self.resume_name, state="readonly")
         self.resume_combo.pack(fill="x")
-        self.field(right, "Training steps", self.steps)
+        self.label(right, "Training steps", muted=True, font=("Segoe UI Semibold", 9)).pack(anchor="w", pady=(9, 4))
         tk.Spinbox(right, from_=10, to=50000, increment=50, textvariable=self.steps,
                    bg=self.PANEL2, fg=self.FG, buttonbackground=self.PANEL2, relief="flat").pack(fill="x", ipady=5)
-        self.field(right, "Batch size", self.batch_size)
+        self.label(right, "Batch size", muted=True, font=("Segoe UI Semibold", 9)).pack(anchor="w", pady=(9, 4))
         ttk.Combobox(right, textvariable=self.batch_size, state="readonly",
                      values=[1, 2, 4, 8, 12, 16]).pack(fill="x")
-        self.field(right, "Sequence length", self.sequence)
+        self.label(right, "Sequence length", muted=True, font=("Segoe UI Semibold", 9)).pack(anchor="w", pady=(9, 4))
         ttk.Combobox(right, textvariable=self.sequence, state="readonly",
                      values=[32, 48, 64, 96, 128, 160]).pack(fill="x")
         self.field(right, "Learning rate", self.learning_rate)
-        self.field(right, "Random seed", self.seed)
+        self.label(right, "Random seed", muted=True, font=("Segoe UI Semibold", 9)).pack(anchor="w", pady=(9, 4))
         tk.Spinbox(right, from_=0, to=2147483647, textvariable=self.seed,
                    bg=self.PANEL2, fg=self.FG, buttonbackground=self.PANEL2, relief="flat").pack(fill="x", ipady=5)
         self.train_btn = ttk.Button(right, text="Start training →", style="Accent.TButton", command=self.start_training)
@@ -296,7 +296,7 @@ class EchoDesktop:
             self.label(card, title, muted=True, font=("Segoe UI Semibold", 9)).pack(anchor="w")
             self.label(card, "ECHO  " + echo, font=("Segoe UI Semibold", 16)).pack(anchor="w", pady=(9, 2))
             self.label(card, "GRU   " + gru, muted=True).pack(anchor="w")
-            self.label(card, delta, fg=self.GREEN if False else None).pack(anchor="w", pady=(8, 0))
+            self.label(card, delta, fg=self.GREEN).pack(anchor="w", pady=(8, 0))
         note = self.panel(area)
         note.pack(fill="both", expand=True, pady=(10, 0))
         self.label(note, "Interpretation", font=("Segoe UI Semibold", 12)).pack(anchor="w")
