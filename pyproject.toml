@@ -12,6 +12,7 @@ dependencies = ["torch>=2.1"]
 
 [project.optional-dependencies]
 test = ["pytest>=7.4"]
+dashboard = ["streamlit>=1.35"]
 
 [project.scripts]
 echo-train = "echo.train:main"
