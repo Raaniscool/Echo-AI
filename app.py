@@ -1,4 +1,4 @@
-from echo.dashboard import main
+from echo.desktop import main
 
 if __name__ == "__main__":
     main()
