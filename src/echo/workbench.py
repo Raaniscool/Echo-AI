@@ -192,6 +192,9 @@ def train_workbench_model(
             optimizer.load_state_dict(optimizer_state)
         except (ValueError, KeyError):
             pass
+    # Respect the learning rate currently selected in the dashboard, even on resume.
+    for group in optimizer.param_groups:
+        group["lr"] = learning_rate
     losses: list[float] = []
     model.train()
     started = time.perf_counter()
