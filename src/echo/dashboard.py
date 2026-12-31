@@ -277,7 +277,7 @@ def _research_page(st) -> None:
         st.metric("ECHO validation loss", "1.7548")
         st.metric("GRU baseline", "1.9385")
     st.info("These were short 250-step experiments. They support further investigation, not a claim that ECHO understands language or is generally better than a GRU.")
-    st.markdown("Reports: research/ABLATION_RESULTS.md, research/CONCEPT_PROBE_RESULTS.md, and research/LINGUISTIC_PROBE_RESULTS.md.")
+    st.markdown("Reports: research/ABLATION_RESULTS.md and research/CONCEPT_PROBE_RESULTS.md. The frozen linguistic-probe run has completed; its detailed results report is still pending.")
 
 
 def main() -> None:
